@@ -36,22 +36,21 @@ class MainViewModelTest {
     // Il a besoin de la clé PHOTOGRAPHER_API_KEY (injectée via local.properties
     // en local, ou via le secret GitHub en CI).
     //
-    // >>> MIS EN COMMENTAIRE pour que la CI passe au vert tant que le secret
-    //     n'est pas configuré. À DÉCOMMENTER une fois le secret en place
-    //     (étape 4 de l'énoncé) pour vérifier qu'il échoue sans clé, puis
-    //     passe au vert une fois le secret ajouté.
+    // >>> DÉCOMMENTÉ (étape 4 de l'énoncé). Sans la clé, l'API renvoie une
+    //     erreur -> ce test ÉCHOUE (c'est attendu, étape 5). Il repassera au
+    //     vert une fois le secret PHOTOGRAPHER_API_KEY configuré (étape 6).
     // -------------------------------------------------------------------------
-//    @Test
-//    fun loadPhotographers_faitUneVraieRequeteReseau() = runTest {
-//        val api = PhotographerAPI(HttpClient {
-//            install(ContentNegotiation) {
-//                json(Json { ignoreUnknownKeys = true }, contentType = ContentType.Any)
-//            }
-//        })
-//
-//        val result = api.loadPhotographers()
-//        assertTrue(result.isNotEmpty(), "L'API doit renvoyer au moins un photographe")
-//
-//        api.close()
-//    }
+    @Test
+    fun loadPhotographers_faitUneVraieRequeteReseau() = runTest {
+        val api = PhotographerAPI(HttpClient {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true }, contentType = ContentType.Any)
+            }
+        })
+
+        val result = api.loadPhotographers()
+        assertTrue(result.isNotEmpty(), "L'API doit renvoyer au moins un photographe")
+
+        api.close()
+    }
 }

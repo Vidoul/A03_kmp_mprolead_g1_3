@@ -1,5 +1,6 @@
 package com.amonteiro.a03_kmp_mprolead_g1.presentation.viewmodel
 
+import com.amonteiro.a03_kmp_mprolead_g1.BuildConfig
 import com.amonteiro.a03_kmp_mprolead_g1.data.remote.PhotographerAPI
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -12,12 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MainViewModelTest {
-
-    // -------------------------------------------------------------------------
-    // Test HORS-LIGNE : ne fait AUCUNE requête réseau.
-    // loadFakeData() est appelé dès l'init du ViewModel, donc ce test passe
-    // toujours, même en CI sans clé API.
-    // -------------------------------------------------------------------------
+    
     @Test
     fun loadFakeData_remplitLaListeAvecLesDonneesDeDemo() {
         val api = PhotographerAPI(HttpClient())
@@ -31,15 +27,6 @@ class MainViewModelTest {
         api.close()
     }
 
-    // -------------------------------------------------------------------------
-    // Test VRAIE REQUÊTE : appelle réellement l'API distante.
-    // Il a besoin de la clé PHOTOGRAPHER_API_KEY (injectée via local.properties
-    // en local, ou via le secret GitHub en CI).
-    //
-    // >>> DÉCOMMENTÉ (étape 4 de l'énoncé). Sans la clé, l'API renvoie une
-    //     erreur -> ce test ÉCHOUE (c'est attendu, étape 5). Il repassera au
-    //     vert une fois le secret PHOTOGRAPHER_API_KEY configuré (étape 6).
-    // -------------------------------------------------------------------------
     @Test
     fun loadPhotographers_faitUneVraieRequeteReseau() = runTest {
         val api = PhotographerAPI(HttpClient {
@@ -48,6 +35,26 @@ class MainViewModelTest {
             }
         })
 
+        val result = api.loadPhotographers()
+        assertTrue(result.isNotEmpty(), "L'API doit renvoyer au moins un photographe")
+
+        api.close()
+    }
+
+    @Test
+    fun cleApiRecupereeDepuisLeSecret() = runTest {
+        // Vérifie que la clé a bien été récupérée (secret GitHub PHOTOGRAPHER_API_KEY)
+        assertTrue(
+            BuildConfig.PHOTOGRAPHER_API_KEY.isNotBlank(),
+            "Clé d'API vide : le secret PHOTOGRAPHER_API_KEY n'a pas été récupéré"
+        )
+
+        // Et l'appel à PhotographerAPI aboutit bien avec cette clé
+        val api = PhotographerAPI(HttpClient {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true }, contentType = ContentType.Any)
+            }
+        })
         val result = api.loadPhotographers()
         assertTrue(result.isNotEmpty(), "L'API doit renvoyer au moins un photographe")
 
